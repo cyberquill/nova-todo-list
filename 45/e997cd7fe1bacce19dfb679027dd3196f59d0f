@@ -1,0 +1,27 @@
+core/database/schemas/com.nova.core.database.NovaDatabase/1.json
+  s_49391c8df6e6ee::t_13382580dfc42f 1-400
+feature/tasks/build.gradle.kts
+  s_49391c8df6e6ee::t_908f3aaabc1001 1-62
+gradle/wrapper/gradle-wrapper.properties
+  s_49391c8df6e6ee::t_592a1e86495aef 1-6
+gradlew
+  s_49391c8df6e6ee::t_b66c48f7c3f831 1-248
+gradlew.bat
+  s_49391c8df6e6ee::t_188eaa673b5c40 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "45e997cd7fe1bacce19dfb679027dd3196f59d0f",
+  "prompts": {},
+  "sessions": {
+    "s_49391c8df6e6ee": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "554c38f9-91e0-4b8c-969f-81b11ff0ecc1",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Brijgopal Bharadwaj <brijgopalbharadwaj1999@gmail.com>"
+    }
+  }
+}
