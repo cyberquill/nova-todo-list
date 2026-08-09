@@ -1,0 +1,4 @@
+<resources>
+    <!-- §9.1 canvas, so the window background matches Compose before first frame. -->
+    <color name="nova_canvas">#FF08080C</color>
+</resources>

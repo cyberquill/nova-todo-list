@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------------------------------------
+# Secrets and machine-specific configuration
+#
+# See docs/devs/secrets-and-configuration.md for what belongs where and why.
+# ---------------------------------------------------------------------------------------------
+
+# SDK location and any local-only overrides. This is Android's conventional equivalent of .env.
+local.properties
+
+# Release signing. Never commit a keystore or its passwords.
+keystore.properties
+*.jks
+*.keystore
+
+# Firebase project configuration. Not strictly a credential — the API key inside is a client
+# identifier protected by App Check and API-key restrictions — but it ties the checkout to a
+# specific Firebase project, so each developer supplies their own. Template is committed.
+google-services.json
+!google-services.json.template
+
+# Generic secret carriers, in case tooling that expects them is ever added.
+.env
+.env.*
+!.env.template
+secrets.properties
+*.pem
+*.p12
+*.p8
+
+# ---------------------------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------------------------
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+/captures/
+*.apk
+*.aab
+
+# Installable artefacts staged for manual sideloading. Populated automatically by the
+# copy<Variant>ApkToDist tasks; see AGENTS.md.
+/dist/
+*.ap_
+*.dex
+*.class
+local.log
+
+# Gradle wrapper jar is intentionally committed; everything else under gradle/ is not.
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---------------------------------------------------------------------------------------------
+# IDE and OS
+# ---------------------------------------------------------------------------------------------
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ---------------------------------------------------------------------------------------------
+# Test and tooling output
+# ---------------------------------------------------------------------------------------------
+/reports/
+lint-results*.html
+lint-results*.xml
