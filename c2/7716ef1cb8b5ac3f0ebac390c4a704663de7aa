@@ -1,0 +1,39 @@
+app/src/main/kotlin/com/nova/app/NovaApplication.kt
+  s_49c9d7b4816514::t_020a48d65af66d 38-41,45
+docs/devs/getting-started.md
+  s_49c9d7b4816514::t_f190e726f13dbe 31-46,51-52,55-56,68-69
+  s_49c9d7b4816514::t_f5f423c4391e1b 70
+docs/devs/decisions-and-deviations.md
+  s_49c9d7b4816514::t_e15fff5d0cf0b5 97-126
+app/build.gradle.kts
+  s_49c9d7b4816514::t_b83a28d8508669 48-53,60-83,141
+  s_49c9d7b4816514::t_3ce1dcf94a0225 154-159,162,165-166
+  s_49c9d7b4816514::t_f0d50982c70f57 55-57
+app/src/debug/kotlin/com/nova/app/AppCheckProvider.kt
+  s_49c9d7b4816514::t_020a48d65af66d 1-17
+app/src/release/kotlin/com/nova/app/AppCheckProvider.kt
+  s_49c9d7b4816514::t_020a48d65af66d 1-12
+app/src/main/AndroidManifest.xml
+  s_49c9d7b4816514::t_a8aa427d293e1a 1-2,38-53
+  s_49c9d7b4816514::t_325fec3f1ea434 54
+AGENTS.md
+  s_49c9d7b4816514::t_f190e726f13dbe 14-15,20-23,36,39,42-54,172-176
+app/proguard-rules.pro
+  s_49c9d7b4816514::t_f0d50982c70f57 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "c27716ef1cb8b5ac3f0ebac390c4a704663de7aa",
+  "prompts": {},
+  "sessions": {
+    "s_49c9d7b4816514": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_01a8f3fd3ffeSvBqg2GSnNOag7",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Brijgopal Bharadwaj <brijgopalbharadwaj1999@gmail.com>"
+    }
+  }
+}
