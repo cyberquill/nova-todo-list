@@ -10,8 +10,6 @@ import com.nova.core.reminders.NotificationChannels
 import com.nova.core.reminders.RescheduleWorker
 import com.google.firebase.Firebase
 import com.google.firebase.appcheck.appCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.google.firebase.initialize
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
@@ -37,20 +35,14 @@ class NovaApplication : Application(), Configuration.Provider {
      * what makes calling the Gemini API straight from the client acceptable without running our
      * own key-holding proxy.
      *
-     * Play Integrity cannot attest an emulator or a debug-signed build, so debug builds install
-     * the debug provider instead. On first run it prints a debug token to logcat under the tag
-     * `DebugAppCheckProvider`; register that token in the Firebase console (App Check → Apps →
-     * Manage debug tokens) or every AI call will fail with "This AI Logic Project is inactive".
+     * The provider differs per variant and is supplied by `src/debug` and `src/release` — see
+     * `AppCheckProvider.kt` in each. Keeping it in source sets rather than behind a
+     * `BuildConfig.DEBUG` branch means the debug-only artifact never reaches the release
+     * compile classpath.
      */
     private fun initializeAppCheck() {
         Firebase.initialize(this)
-        Firebase.appCheck.installAppCheckProviderFactory(
-            if (BuildConfig.DEBUG) {
-                DebugAppCheckProviderFactory.getInstance()
-            } else {
-                PlayIntegrityAppCheckProviderFactory.getInstance()
-            },
-        )
+        Firebase.appCheck.installAppCheckProviderFactory(appCheckProviderFactory())
     }
 
     /** §5.4 — periodic ~6h self-heal for OEM alarm-killing, constraint-free. */

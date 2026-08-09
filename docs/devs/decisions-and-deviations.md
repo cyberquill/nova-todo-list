@@ -94,6 +94,36 @@ The prompt defined no field semantics, so the model returned `null` for priority
 duration and tags on almost every title — schema-valid and useless. See the prompt design section
 of [ai-enrichment.md](ai-enrichment.md).
 
+### Release variant had never been compiled
+
+`firebase-appcheck-debug` is a `debugImplementation` dependency, but `NovaApplication` referenced
+`DebugAppCheckProviderFactory` from shared `src/main` behind a `BuildConfig.DEBUG` branch. That
+compiles for debug and fails for release. Only ever building debug hid it. The provider now lives
+in `src/debug` and `src/release` source sets, so a variant-only dependency can never leak onto the
+wrong compile classpath.
+
+### WorkManager's default initialiser was still in the manifest
+
+`NovaApplication` implements `Configuration.Provider` for on-demand initialisation with the Hilt
+worker factory, but `androidx.startup`'s `WorkManagerInitializer` was still merged in. It wins the
+race, so `RescheduleWorker` could not be constructed — silently disabling the ~6h reminder
+self-heal (§5.4). Caught by `lintVitalRelease`, which only runs on release builds. Removed via
+`tools:node="remove"`.
+
+## Size and R8
+
+The debug APK is ~75 MB. Almost all of it is `material-icons-extended`: 34 MB of the 78 MB
+dependency classpath, shipping roughly 10,000 icons so the app can use 45 of them.
+
+R8 strips this almost entirely — minified builds are ~5 MB, a 93% reduction — so this is a build
+configuration matter rather than a dependency problem, and it does not affect anything shipped.
+`debug` is deliberately left unminified because R8 costs ~40s per build and destroys line numbers.
+
+If debug size ever becomes painful, the fix is to drop `material-icons-extended` for the 0.8 MB
+`material-icons-core` plus vendored vector drawables for the 29 icons core lacks. That was not done
+because hand-transcribing 29 icon paths risks silent visual errors for a benefit that only affects
+local iteration.
+
 ## Known gaps
 
 Honest list of what is not done, roughly in value order:

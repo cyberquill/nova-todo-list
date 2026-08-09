@@ -11,10 +11,15 @@ the working documentation.
 ## 1. Commands
 
 ```bash
-./gradlew :app:assembleDebug      # build (APK auto-copied to dist/)
+./gradlew :app:assembleDebug      # fast iteration build
+./gradlew :app:assembleSideload   # small, installable build -> dist/
 ./gradlew test                    # all unit tests
 ./gradlew :feature:tasks:compileDebugKotlin   # fast feedback on one module
 ```
+
+There are three build types. `debug` is unminified for build speed; `sideload` is minified and
+debug-signed for putting on a real phone; `release` is minified and needs a real keystore. See
+§1's `dist/` rule for which to hand over.
 
 **The build must stay warning-free.** Warnings are treated as errors by convention, not by flag.
 If you introduce one, fix it — deprecated APIs usually just moved package.
@@ -28,16 +33,24 @@ Gradle caches aggressively. When tests report `UP-TO-DATE` but you need real sig
 ### Always leave an installable in `dist/`
 
 When a task is complete, a fresh installable **must** exist in the gitignored root-level `dist/`
-directory so it can be sideloaded manually.
-
-This is automatic: `copy<Variant>ApkToDist` is wired as `finalizedBy` on the assemble tasks, so
-any successful `./gradlew :app:assembleDebug` writes `dist/nova-<version>-debug.apk`. Do not
-remove that wiring. Before reporting work as done, confirm the file exists and is newer than your
-changes:
+directory so it can be sideloaded manually:
 
 ```bash
-./gradlew :app:assembleDebug && ls -la dist/
+./gradlew :app:assembleSideload && ls -la dist/
 ```
+
+`sideload` is the variant to hand over. It is minified like `release` (~5 MB rather than ~75 MB)
+but signed with the debug key and using the debug App Check provider, so it actually installs and
+its AI features work. `release` is unsigned without a keystore, and attests via Play Integrity,
+which rejects a manually copied APK.
+
+Only `sideload` and `release` are staged in `dist/`; the debug APK is deliberately excluded so
+nobody installs the 75 MB one by mistake. The `copy<Variant>ApkToDist` tasks are wired as
+`finalizedBy` on the assemble tasks — do not remove that wiring.
+
+**Anything that changes app behaviour must be smoke-tested as a `sideload` build**, not only as
+debug. R8 is only applied there, and it is what breaks reflective code paths — Hilt, Room,
+kotlinx-serialization routes. A green debug build proves nothing about the shipped one.
 
 ---
 
@@ -156,6 +169,11 @@ adb logcat -s DebugAppCheckProvider        # App Check debug token, needed per i
   java.util.Properties` explicitly.
 - `hiltViewModel` now lives in `androidx.hilt.lifecycle.viewmodel.compose`.
 - Prefer `Icons.AutoMirrored.*` variants; the non-mirrored ones are deprecated.
+- **`material-icons-extended` is 34 MB** — about 10,000 icons, of which the app uses ~45. R8
+  strips it, so this only bloats unminified `debug`. If you add an icon, check whether the 0.8 MB
+  `material-icons-core` already has it before reaching for the big one.
+- Lint runs as `lintVitalRelease` during `assembleRelease` and can fail a build that `debug`
+  compiles happily. Run a release or sideload build before declaring work done.
 
 ---
 

@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
@@ -33,6 +34,23 @@
             android:showWhenLocked="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|fontScale"
             android:theme="@style/Theme.Nova.AlarmRing" />
+
+        <!--
+            NovaApplication implements Configuration.Provider so WorkManager is initialised
+            on demand with the Hilt worker factory. The default startup initialiser must be
+            removed, or it wins the race and RescheduleWorker cannot be constructed — which
+            would silently disable the ~6h reminder self-heal (§5.4).
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
 
     </application>
 </manifest>

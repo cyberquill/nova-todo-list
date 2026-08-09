@@ -45,10 +45,42 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Left unminified deliberately: R8 costs ~40s a build and breaks line numbers, which
+            // is the wrong trade for the edit-run loop. The cost is a ~75 MB APK, almost all of
+            // it unused Material icons — see the `sideload` variant below.
+        }
+
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
+
+        /**
+         * A small, installable build for sideloading onto a real device.
+         *
+         * `release` cannot serve this purpose: unsigned without a keystore, and even signed with
+         * one it attests via Play Integrity, which rejects anything not distributed through Play
+         * — so the AI features would fail on a manually copied APK. `sideload` is therefore
+         * minified like release but signed with the debug key and using the debug App Check
+         * provider, so it behaves like the real thing at a twentieth of the size.
+         *
+         * Not for distribution. Register this install's App Check debug token to use AI.
+         */
+        create("sideload") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+        }
+    }
+
+    // The sideload variant reuses debug's App Check provider rather than duplicating the file.
+    sourceSets.getByName("sideload") {
+        kotlin.srcDir("src/debug/kotlin")
     }
 
     buildFeatures {
@@ -106,6 +138,7 @@ dependencies {
     // Play Integrity cannot attest an emulator or an unsigned debug build, so debug builds get
     // the debug provider instead (§6.4 still requires Play Integrity for anything shipped).
     debugImplementation(libs.firebase.appcheck.debug)
+    "sideloadImplementation"(libs.firebase.appcheck.debug)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -118,14 +151,19 @@ dependencies {
 }
 
 /**
- * Copies every assembled APK into a root-level `dist/` directory (gitignored) so there is one
- * predictable place to grab an installable from, rather than digging through per-variant build
- * folders. Wired as `finalizedBy` on the assemble tasks so it is automatic — a build that
- * succeeds always leaves a fresh APK in `dist/`.
+ * Stages shareable APKs in a root-level `dist/` directory (gitignored) so there is one
+ * predictable place to grab an installable from.
+ *
+ * Only `sideload` and `release` are staged. The debug APK is deliberately excluded: it is ~75 MB
+ * because R8 is off, so nearly all of `material-icons-extended` ships, and putting it here
+ * alongside a 5 MB build only invites installing the wrong one.
  */
 val distDir = rootProject.layout.projectDirectory.dir("dist")
+val distributableVariants = setOf("sideload", "release")
 
 androidComponents.onVariants { variant ->
+    if (variant.name !in distributableVariants) return@onVariants
+
     val variantName = variant.name.replaceFirstChar(Char::uppercase)
     val copyTask = tasks.register<Copy>("copy${variantName}ApkToDist") {
         group = "distribution"
